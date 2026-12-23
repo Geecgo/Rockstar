@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROCKSTAR Studio</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="overlay.css">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body class="studio-body">
+<canvas id="snow"></canvas>
+<div class="dim"></div>
+<div class="rs-toasts" id="toasts"></div>
+
+<div class="studio" id="studio">
+  <header class="st-top">
+    <span data-wordmark class="studio-title" id="title"></span>
+    <button class="st-close" id="close" title="Close (Esc)">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <div class="st-stage">
+    <nav class="st-side" id="side">
+      <div class="st-brand">
+        <span class="st-brand-logo"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.74 5.92 6.46.72-4.8 4.38 1.3 6.38L12 17.2l-5.7 2.78 1.3-6.38-4.8-4.38 6.46-.72z" fill="currentColor"/></svg></span>
+        <div class="st-brand-txt"><b>ROCKSTAR</b><span>Studio</span></div>
+      </div>
+
+      <div class="st-navlabel">Workspace</div>
+      <button class="st-tab on" data-win="editor">
+        <span class="st-ic"><svg viewBox="0 0 24 24"><path d="M8 4h8l3 3v13H5V4h3Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10h5M8.5 13h7M8.5 16h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        <span class="st-lbl">Editor</span>
+      </button>
+      <button class="st-tab" data-win="presets">
+        <span class="st-ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span>
+        <span class="st-lbl">Presets</span>
+      </button>
+      <button class="st-tab" data-win="effects">
+        <span class="st-ic"><svg viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h2M10 16h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="16" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+        <span class="st-lbl">Effects</span>
+      </button>
+
+      <div class="st-navlabel">Info</div>
+      <button class="st-tab" data-win="about">
+        <span class="st-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <span class="st-lbl">About</span>
+      </button>
+
+      <div class="st-foot"><span class="st-dot"></span>ReShade presets · v1.0</div>
+    </nav>
+
+    <div class="st-workspace" id="workspace">
+
+      <!-- EDITOR WINDOW -->
+      <section class="st-win" id="win-editor" data-win="editor">
+        <div class="st-winhead">
+          <span class="wh-icon"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h4>Config Editor</h4>
+          <button class="wh-close" title="Close window"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="st-winbody nopad">
+          <div class="ed-toolbar">
+            <div class="ed-file">
+              <span class="dot-accent"></span>
+              <input class="ed-name mono" id="cfgPath" readonly>
+              <button class="btn sm ghost" id="pick">Browse…</button>
+            </div>
+            <div class="ed-tools">
+              <button class="btn sm" id="newBtn">New</button>
+              <button class="btn sm" id="resetBtn">Reset</button>
+              <button class="btn sm primary" id="saveBtn"><span>Save &amp; Apply</span><i class="run-ring"></i></button>
+            </div>
+          </div>
+          <div class="ed-wrap">
+            <div id="editor"></div>
+            <textarea id="fallback" class="ed-fallback mono" spellcheck="false" hidden></textarea>
+          </div>
+          <div class="ed-status mono">
+            <span id="stLang">ini</span><span class="sdiv"></span>
+            <span id="stPos">Ln 1, Col 1</span><span class="sdiv"></span>
+            <span id="stCount">0 chars</span>
+            <span class="st-right" id="stMsg">Ready</span>
+          </div>
+        </div>
+        <div class="st-resize"></div>
+      </section>
+
+      <!-- PRESETS WINDOW -->
+      <section class="st-win" id="win-presets" data-win="presets" hidden>
+        <div class="st-winhead">
+          <span class="wh-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span>
+          <h4>Presets</h4>
+          <button class="wh-close" title="Close window"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="st-winbody">
+          <div class="preset-grid" id="presetGrid"></div>
+        </div>
+        <div class="st-resize"></div>
+      </section>
+
+      <!-- EFFECTS WINDOW -->
+      <section class="st-win" id="win-effects" data-win="effects" hidden>
+        <div class="st-winhead">
+          <span class="wh-icon"><svg viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h2M10 16h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="16" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+          <h4>Effects</h4>
+          <button class="wh-close" title="Close window"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="st-winbody">
+          <div class="fx-grid">
+            <div class="card">
+              <div class="row"><div>Enable effects</div><button class="switch on" data-set="fxOn"></button></div>
+              <div class="slider"><div class="slider-top"><span>Brightness</span><b data-out="brightness">1.00</b></div><input type="range" min="0" max="200" value="100" data-set="brightness"></div>
+              <div class="slider"><div class="slider-top"><span>Saturation</span><b data-out="saturation">1.00</b></div><input type="range" min="0" max="200" value="100" data-set="saturation"></div>
+              <div class="slider"><div class="slider-top"><span>Sharpness</span><b data-out="sharpness">0.30</b></div><input type="range" min="0" max="100" value="30" data-set="sharpness"></div>
+            </div>
+            <div class="card">
+              <div class="slider"><div class="slider-top"><span>Bloom</span><b data-out="bloom">0.20</b></div><input type="range" min="0" max="100" value="20" data-set="bloom"></div>
+              <div class="slider"><div class="slider-top"><span>Contrast</span><b data-out="contrast">1.00</b></div><input type="range" min="0" max="200" value="100" data-set="contrast"></div>
+              <div class="field"><label class="label">Tone mapping</label><select class="select" data-set="tone"><option>Neutral</option><option>Filmic</option><option>ACES</option><option>Reinhard</option></select></div>
+              <div class="row"><div>Vignette</div><button class="switch" data-set="vignette"></button></div>
+            </div>
+          </div>
+        </div>
+        <div class="st-resize"></div>
+      </section>
+
+      <!-- ABOUT WINDOW -->
+      <section class="st-win" id="win-about" data-win="about" hidden>
+        <div class="st-winhead">
+          <span class="wh-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <h4>About</h4>
+          <button class="wh-close" title="Close window"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="st-winbody">
+          <div class="about">
+            <span data-wordmark class="about-mark"></span>
+            <p class="muted">ROCKSTAR Studio — advanced preset &amp; config editor.</p>
+            <p class="muted small">Edits are written to your preset file when you press Save &amp; Apply. Drag any window by its title bar; resize from the bottom-right corner.</p>
+          </div>
+        </div>
+        <div class="st-resize"></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="../shared/fx.js"></script>
+<script src="snow.js"></script>
+<script src="host.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

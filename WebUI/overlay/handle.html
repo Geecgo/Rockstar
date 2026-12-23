@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROCKSTAR</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+<div class="handle" id="handle">
+  <div class="reveal" id="reveal">
+    <span class="star" id="star">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bcd6f0"/></linearGradient></defs>
+        <polygon points="50,2 61.2,34.6 95.6,35.2 68.1,55.9 78.2,88.8 50,69 21.8,88.8 31.9,55.9 4.4,35.2 38.8,34.6" fill="url(#hs)"/>
+      </svg>
+    </span>
+    <span class="hlabel">Open&nbsp;<b>ROCKSTAR</b></span>
+  </div>
+  <div class="arrow" id="arrow">
+    <svg viewBox="0 0 24 24"><path d="M14 6 8 12l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+<script src="host.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const handle = $('handle'), star = $('star'), arrow = $('arrow'), reveal = $('reveal'), starSvg = star.querySelector('svg');
+  const IDLE = { w: 40, h: 78 }, OPEN = { w: 216, h: 78 };
+  let open = false, closing = false;
+  const send = (cmd, args) => { try { window.host && host.call(cmd, args); } catch (e) {} };
+
+  send('size', IDLE);                                  // force the slim arrow size on load
+
+  function expand() {
+    if (closing || open) return;
+    open = true;
+    send('size', OPEN);
+    requestAnimationFrame(() => handle.classList.add('open'));
+  }
+  function collapse() {
+    if (!open || closing) return;
+    open = false;
+    handle.classList.remove('open');
+  }
+  reveal.addEventListener('transitionend', e => {
+    if (e.propertyName === 'transform' && !open && !closing) send('size', IDLE);
+  });
+
+  handle.addEventListener('mouseenter', expand);
+  handle.addEventListener('mouseleave', collapse);
+
+  handle.addEventListener('mousemove', e => {
+    const r = star.getBoundingClientRect();
+    const a = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+    starSvg.style.transform = 'rotate(' + (a + 90).toFixed(1) + 'deg)';
+  });
+
+  function activate() {
+    if (closing) return;
+    closing = true;
+    handle.classList.add('leaving');
+    let fired = false;
+    const go = () => { if (fired) return; fired = true; send('restore'); };
+    handle.addEventListener('animationend', go);
+    setTimeout(go, 650);                                // safety net if animationend doesn't fire
+  }
+  handle.addEventListener('click', activate);
+})();
+</script>
+</body>
+</html>
