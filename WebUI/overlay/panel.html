@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROCKSTAR</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+<div class="panelwin" id="win">
+  <canvas id="snow"></canvas>
+  <div class="frostglow"></div>
+  <header class="phead" id="phead">
+    <span class="picon" id="picon"></span>
+    <h3 id="ptitle">Panel</h3>
+    <button class="pclose" id="pclose" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </header>
+  <div class="pbody" id="pbody">
+
+    <!-- EDITOR -->
+    <section data-pane="code" hidden>
+      <div class="cfg"><input class="input mono" id="cfgPath" readonly><button class="btn sm" id="cfgPick">…</button></div>
+      <div class="editor-wrap"><div class="ed-brand" id="edBrand" aria-hidden="true"><span data-wordmark class="xl"></span></div><div id="editor"></div><textarea id="editorFallback" class="editor-fallback mono" spellcheck="false" hidden></textarea><div class="editor-wipe" id="wipe"></div></div>
+      <div class="ed-settings" id="edSettings" hidden>
+        <div class="es-head">Editor settings</div>
+        <div class="es-row"><span>Code block</span><button class="switch on" id="esBlock"></button></div>
+        <div class="es-field"><label>Language</label>
+          <select class="select" id="esLang"><option value="lua">Luau</option><option value="cpp">C++</option><option value="ini">Config (INI)</option></select></div>
+        <div class="es-row"><span>Word wrap</span><button class="switch" id="esWrap"></button></div>
+      </div>
+      <div class="code-actions">
+        <button class="iconbtn-act primary anim" id="runBtn" title="Run"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg><i class="run-ring"></i></button>
+        <button class="iconbtn-act anim" id="clearBtn" title="Clear"><svg viewBox="0 0 24 24"><path d="M6 7h12M9.5 7V5h5v2M8 7l.8 12h6.4L16 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="iconbtn-act anim" id="saveBtn" title="Save to saveddata (.lua / .txt)"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 4v5h7V4M8 20v-6h8v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="iconbtn-act anim" id="edSetBtn" title="Editor settings"><svg viewBox="0 0 24 24"><path d="M7 3h7l3.5 3.5V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 3v18h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 8h5M9.5 11h5M9.5 14h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="17.5" cy="17.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M17.5 14.2v-.7M17.5 21.5v-.7M13.5 17.5h-.7M22.2 17.5h-.7M15 15l-.5-.5M20.5 20.5l-.5-.5M20 15l.5-.5M15 20l-.5.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></button>
+        <div class="code-msg muted small" id="codeMsg">Edits apply on Run.</div>
+      </div>
+    </section>
+
+    <!-- OUTPUT (design only for now) -->
+    <section data-pane="output" hidden>
+      <div class="out-toolbar">
+        <span class="out-title">Output</span>
+        <div class="out-tools">
+          <button class="iconbtn-act sm" title="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 15V5h10" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+          <button class="iconbtn-act sm" title="Clear"><svg viewBox="0 0 24 24"><path d="M6 7h12M9.5 7V5h5v2M8 7l.8 12h6.4L16 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div class="out-view mono" id="outView">
+        <div class="out-line"><span class="out-t">12:04:11</span><span class="out-tag ok">ok</span>Overlay attached to Roblox window</div>
+        <div class="out-line"><span class="out-t">12:04:11</span><span class="out-tag info">info</span>Preset loaded from presets\preset.ini</div>
+        <div class="out-line"><span class="out-t">12:04:13</span><span class="out-tag info">info</span>Effects enabled · brightness 1.00 · bloom 0.20</div>
+        <div class="out-line"><span class="out-t">12:04:19</span><span class="out-tag warn">warn</span>Vignette unsupported on this adapter, skipped</div>
+        <div class="out-line"><span class="out-t">12:04:22</span><span class="out-tag ok">ok</span>Saved script to saveddata\script.lua</div>
+      </div>
+      <div class="out-status"><span class="dot"></span>Idle · design preview</div>
+    </section>
+
+    <!-- PROFILE -->
+    <section data-pane="profile" hidden>
+      <div class="card">
+        <div class="field"><label class="label">Active preset</label>
+          <select class="select" data-set="preset"><option>Default</option><option>Night</option><option>Vivid</option><option>Cinematic</option></select></div>
+      </div>
+      <div class="card">
+        <div class="row"><div>Auto-apply on launch</div><button class="switch" data-set="autoApply"></button></div>
+        <div class="row"><div>Show FPS</div><button class="switch" data-set="showFps"></button></div>
+        <div class="slider"><div class="slider-top"><span>Preset blend</span><b data-out="blend">100%</b></div><input type="range" min="0" max="100" value="100" data-set="blend"></div>
+      </div>
+    </section>
+
+    <!-- GAME (not wired up yet) -->
+    <section data-pane="game" hidden>
+      <div class="game-empty">
+        <div class="ge-badge"><svg viewBox="0 0 24 24"><path d="M12 3l9.5 16.5H2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="ge-title">No detected game!</div>
+        <div class="muted small">ROCKSTAR isn't connected to a game yet.</div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section data-pane="settings" hidden>
+      <div class="card">
+        <div class="sectitle" style="padding:10px 0 2px">Bar position</div>
+        <div class="dockwrap"><div class="dockgrid" id="dockGrid"></div></div>
+        <div class="muted small" style="padding-bottom:10px">Left / right positions turn the bar vertical.</div>
+      </div>
+      <div class="card">
+        <div class="row"><div>Follow the Roblox window<small>Move the bar with it across monitors</small></div><button class="switch on" data-set="follow"></button></div>
+        <div class="row"><div>Remember window positions</div><button class="switch on" data-set="remember"></button></div>
+      </div>
+      <div class="card">
+        <div class="slider"><div class="slider-top"><span>Opacity</span><b data-out="opacity">100%</b></div><input type="range" min="40" max="100" value="100" data-set="opacity"></div>
+        <div class="slider"><div class="slider-top"><span>UI scale</span><b data-out="scale">100%</b></div><input type="range" min="80" max="140" value="100" data-set="scale"></div>
+        <div class="field"><label class="label">Accent</label><div class="swatches" id="accents"></div></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+<div class="rim"></div>
+<script src="../shared/fx.js"></script>
+<script src="snow.js"></script>
+<script src="host.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>
